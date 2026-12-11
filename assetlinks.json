@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.netlify.abu_ali_jewelry2027.twa",
+    "sha256_cert_fingerprints": ["59:CB:1D:93:B6:58:95:C9:40:50:B5:81:15:E5:27:74:82:08:D3:4F:4A:E4:F8:9F:3C:0E:AC:15:44:A6:CB:99"]
+  }
+}]

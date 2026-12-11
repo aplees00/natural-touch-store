@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#581c87">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الورشة">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#581c87">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest-workshop.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>ورشة الصياغة</title>
+<style>
+:root{--purple:#6b21a8;--purple-dark:#581c87;--gold:#f59e0b;--bg:#faf7ff;--text:#1f1f1f;--card:#fff;--muted:#777;--border:#eee;--red:#dc2626;--green:#16a34a;--blue:#2563eb;--orange:#ea580c}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{background:var(--bg);color:var(--text);direction:rtl;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,var(--purple-dark),var(--purple));display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
+#loginScreen.hide{display:none}
+.login-card{background:#fff;border-radius:20px;padding:28px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.login-card .icon{font-size:60px;margin-bottom:10px}
+.login-card h2{color:var(--purple);margin-bottom:6px;font-size:22px}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.login-card input{width:100%;padding:14px;border:2px solid var(--border);border-radius:12px;font-size:15px;text-align:center;font-family:inherit;outline:0;margin-bottom:10px}
+.login-card input:focus{border-color:var(--gold)}
+.login-card button{width:100%;background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;border:0;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.login-hint{font-size:11px;color:#999;margin-top:14px;line-height:1.6}
+header{background:linear-gradient(135deg,var(--purple-dark),var(--purple));color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(88,28,135,.4);position:sticky;top:0;z-index:100}
+header h1{font-size:16px;font-weight:700}
+header .logo{font-size:22px;margin-left:6px}
+header .user-info{font-size:10px;opacity:.85;margin-top:2px}
+.logout-btn{background:rgba(255,255,255,.2);color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+main{padding:12px;max-width:900px;margin:0 auto}
+.page{display:none}
+.page.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stat-card .stat-icon{font-size:26px;margin-bottom:6px}
+.stat-card .stat-num{font-size:22px;font-weight:700;color:var(--purple)}
+.stat-card .stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+.section-title{font-size:15px;font-weight:700;color:var(--purple);margin:14px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.btn-add{background:var(--gold);color:#fff;border:0;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.item-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.05);display:flex;gap:12px;align-items:center}
+.item-img{width:60px;height:60px;background:linear-gradient(135deg,#f3e8ff,#fde68a);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;overflow:hidden}
+.item-img img{width:100%;height:100%;object-fit:cover}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:700;margin-bottom:4px}
+.item-sub{font-size:11px;color:var(--muted);line-height:1.6}
+.item-actions{display:flex;flex-direction:column;gap:6px}
+.btn-icon{width:36px;height:36px;border:0;border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.btn-edit{background:#dbeafe;color:#1e40af}
+.btn-delete{background:#fee;color:var(--red)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+.empty .empty-icon{font-size:40px;margin-bottom:8px;opacity:.5}
+.loading{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.spinner{display:inline-block;width:32px;height:32px;border:3px solid #f3e8ff;border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08);z-index:200;border-top:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.bottom-nav::-webkit-scrollbar{display:none}
+.nav-item{flex:0 0 auto;min-width:70px;text-align:center;cursor:pointer;color:var(--muted);font-size:10px;padding:4px 6px}
+.nav-item.active{color:var(--purple)}
+.nav-item .nav-icon{font-size:20px;display:block;margin-bottom:2px}
+.nav-item .nav-label{font-weight:600}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;width:100%;max-width:600px;max-height:92vh;border-radius:20px 20px 0 0;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-header{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10}
+.modal-header h3{font-size:16px;color:var(--purple)}
+.close-btn{background:#f3e8ff;border:0;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--purple);display:flex;align-items:center;justify-content:center}
+.modal-body{padding:16px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--purple);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:12px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;outline:0;background:#fff}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;border:0;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-primary:active{opacity:.85}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#d97706)}
+.btn-danger{background:#dc2626}
+.btn-success{background:#16a34a}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(100px);background:#1f1f1f;color:#fff;padding:12px 20px;border-radius:25px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:.3s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.badge-status{display:inline-block;padding:3px 10px;border-radius:10px;font-size:10px;font-weight:700}
+.status-pending{background:#fef3c7;color:#92400e}
+.status-in_progress{background:#dbeafe;color:#1e40af}
+.status-done{background:#dcfce7;color:#166534}
+.status-cancelled{background:#fee;color:#991b1b}
+.status-urgent{background:#fee;color:#991b1b}
+.stages-list{display:grid;gap:10px}
+.stage-card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.05);display:flex;gap:12px;align-items:center;border-right:4px solid var(--purple)}
+.stage-card.final{border-right-color:var(--green)}
+.stage-num{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.stage-info{flex:1}
+.stage-name{font-size:14px;font-weight:700;margin-bottom:3px}
+.stage-desc{font-size:11px;color:var(--muted)}
+.stage-actions{display:flex;gap:4px}
+.order-flow{background:#f9f5ff;border-radius:10px;padding:12px;margin-top:8px}
+.flow-step{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #e5e7eb;align-items:center}
+.flow-step:last-child{border-bottom:0}
+.flow-step.completed .flow-dot{background:var(--green);color:#fff}
+.flow-step.current .flow-dot{background:var(--orange);color:#fff;animation:pulse 1.5s infinite}
+.flow-step.pending .flow-dot{background:#e5e7eb;color:#999}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.7)}50%{box-shadow:0 0 0 8px rgba(234,88,12,0)}}
+.flow-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.flow-text{flex:1;font-size:12px}
+.flow-time{font-size:10px;color:var(--muted);margin-top:2px}
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{background:#fff;border:2px solid var(--border);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;color:var(--muted)}
+.filter-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.order-item-box{background:#f9f5ff;border:2px solid #e9d5ff;border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+.order-item-box .remove-item{position:absolute;top:8px;left:8px;background:#fee;color:var(--red);border:0;width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.order-item-num{background:var(--purple);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;display:inline-block;margin-bottom:10px}
+.item-upload{background:#fff;border:2px dashed #d8b4fe;border-radius:10px;padding:10px;text-align:center;cursor:pointer;margin-bottom:8px}
+.item-upload .preview{width:100%;height:100px;background:#f3e8ff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:6px;overflow:hidden}
+.item-upload .preview img{width:100%;height:100%;object-fit:cover}
+.item-upload .hint{font-size:11px;color:var(--muted)}
+.opt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:6px 12px;border:2px solid var(--border);background:#fff;border-radius:20px;font-size:12px;cursor:pointer;font-weight:600;font-family:inherit}
+.chip.active-gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.item-mini-form .form-group{margin-bottom:8px}
+.item-mini-form label{font-size:11px}
+.item-mini-form input{padding:8px;font-size:13px}
+.order-item-display{display:flex;gap:10px;padding:10px;background:#fff;border-radius:10px;margin-bottom:8px;border:1px solid var(--border)}
+.order-item-display .thumb{width:60px;height:60px;background:#f3e8ff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;overflow:hidden}
+.order-item-display .thumb img{width:100%;height:100%;object-fit:cover}
+.order-item-display .details{flex:1;min-width:0;font-size:12px;line-height:1.6}
+.order-item-display .details b{color:var(--purple)}
+
+/* إخفاء شارة Netlify */
+iframe[title="Netlify Drawer"], 
+.netlify-drawer, 
+#netlify-drawer,
+iframe[src*="netlify"],
+a[href*="netlify.com"][target="_blank"]:not([href*="app.netlify"]),
+[data-netlify-badge],
+.netlify-badge {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    width: 0 !important;
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="icon">🏭</div>
+        <h2>ورشة الصياغة</h2>
+        <p>من لمسة طبيعية</p>
+        <input type="text" id="userInput" placeholder="اسم المستخدم" autocomplete="username">
+        <input type="password" id="passInput" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button onclick="doLogin()">دخول</button>
+        <div class="login-hint">الافتراضي: admin / admin123</div>
+    </div>
+</div>
+
+<header>
+    <div>
+        <span class="logo">🏭</span><span id="headerTitle">لوحة الورشة</span>
+        <div class="user-info" id="currentUserInfo"></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">خروج</button>
+</header>
+
+<main>
+
+<div class="page active" id="page-dash">
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-num" id="statTotal">0</div><div class="stat-label">إجمالي الطلبات</div></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">قيد التنفيذ</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num" id="statDone">0</div><div class="stat-label">مكتملة</div></div>
+        <div class="stat-card"><div class="stat-icon">👷</div><div class="stat-num" id="statWorkers">0</div><div class="stat-label">الصائغين</div></div>
+        <div class="stat-card"><div class="stat-icon">🔄</div><div class="stat-num" id="statStages">0</div><div class="stat-label">المراحل</div></div>
+        <div class="stat-card"><div class="stat-icon">🔔</div><div class="stat-num" id="statNotifs">0</div><div class="stat-label">الإشعارات</div></div>
+    </div>
+    <div class="section-title">⚡ إجراءات سريعة</div>
+    <button class="btn-primary btn-gold" onclick="openOrderForm()">➕ طلب جديد</button>
+    <button class="btn-primary" style="margin-top:8px;" onclick="openStageForm()">🔄 إضافة مرحلة</button>
+    <button class="btn-primary" style="margin-top:8px;" onclick="openWorkerForm()">👷 إضافة صائغ</button>
+    <button class="btn-primary" style="margin-top:8px;" onclick="navigate('orders')">📋 عرض الطلبات</button>
+</div>
+
+<div class="page" id="page-orders">
+    <div class="section-title">
+        <span>📋 الطلبات (<span id="orderCount">0</span>)</span>
+        <button class="btn-add" onclick="openOrderForm()">➕ جديد</button>
+    </div>
+    <div class="filter-row">
+        <button class="filter-btn active" data-status="all" onclick="setOrderFilter('all', this)">الكل</button>
+        <button class="filter-btn" data-status="pending" onclick="setOrderFilter('pending', this)">قيد التنفيذ</button>
+        <button class="filter-btn" data-status="done" onclick="setOrderFilter('done', this)">مكتملة</button>
+    </div>
+    <div id="ordersList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+<div class="page" id="page-stages">
+    <div class="section-title">
+        <span>🔄 المراحل (<span id="stageCount">0</span>)</span>
+        <button class="btn-add" onclick="openStageForm()">➕ جديد</button>
+    </div>
+    <div id="stagesList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+<div class="page" id="page-workers">
+    <div class="section-title">
+        <span>👷 الصائغين (<span id="workerCount">0</span>)</span>
+        <button class="btn-add" onclick="openWorkerForm()">➕ جديد</button>
+    </div>
+    <div id="workersList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+<div class="page" id="page-notifs">
+    <div class="section-title">🔔 الإشعارات (<span id="notifCount">0</span>)</div>
+    <div id="notifsList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+</main>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" data-page="dash" onclick="navigate('dash')"><span class="nav-icon">📊</span><span class="nav-label">القيادة</span></div>
+    <div class="nav-item" data-page="orders" onclick="navigate('orders')"><span class="nav-icon">📋</span><span class="nav-label">الطلبات</span></div>
+    <div class="nav-item" data-page="stages" onclick="navigate('stages')"><span class="nav-icon">🔄</span><span class="nav-label">المراحل</span></div>
+    <div class="nav-item" data-page="workers" onclick="navigate('workers')"><span class="nav-icon">👷</span><span class="nav-label">الصائغين</span></div>
+    <div class="nav-item" data-page="notifs" onclick="navigate('notifs')"><span class="nav-icon">🔔</span><span class="nav-label">الإشعارات</span></div>
+</nav>
+
+<div class="modal-overlay" id="orderModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="orderModalTitle">طلب جديد</h3>
+            <button class="close-btn" onclick="closeModal('orderModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="oId">
+            <div class="form-group"><label>رقم الطلب *</label><input type="text" id="oNumber" placeholder="ORD-123456"></div>
+            <div class="form-group"><label>اسم العميل</label><input type="text" id="oCustomer"></div>
+            <div class="form-group"><label>هاتف العميل</label><input type="tel" id="oPhone"></div>
+            <div class="form-group"><label>ملاحظات عامة</label><textarea id="oNotes" rows="2"></textarea></div>
+            <div class="form-group"><label>الأولوية</label><select id="oPriority">
+                <option value="normal">عادي</option>
+                <option value="urgent">مستعجل ⚡</option>
+            </select></div>
+            <div style="border-top:2px dashed var(--border);margin:16px 0;padding-top:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <label style="font-size:14px;font-weight:700;color:var(--purple);margin:0;">📦 المنتجات</label>
+                    <button class="btn-add" onclick="addOrderItem()" style="padding:6px 12px;font-size:11px;">➕ إضافة منتج</button>
+                </div>
+                <div id="orderItemsContainer"></div>
+            </div>
+            <button class="btn-primary btn-gold" id="saveOrderBtn" onclick="saveOrder()">💾 حفظ الطلب</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="stageModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="stageModalTitle">إضافة مرحلة</h3>
+            <button class="close-btn" onclick="closeModal('stageModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="sId">
+            <div class="form-group"><label>اسم المرحلة *</label><input type="text" id="sName" placeholder="مثال: الصب"></div>
+            <div class="form-group"><label>الوصف</label><input type="text" id="sDesc"></div>
+            <div class="form-row">
+                <div class="form-group"><label>الأيقونة</label><input type="text" id="sIcon" placeholder="🔥" maxlength="4"></div>
+                <div class="form-group"><label>الترتيب</label><input type="number" id="sOrder" placeholder="1" min="1"></div>
+            </div>
+            <div class="form-group"><label>الصائغ الافتراضي</label><select id="sWorker"><option value="">— بدون —</option></select></div>
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="sFinal" style="width:20px;height:20px;">
+                <label for="sFinal" style="margin:0;">مرحلة نهائية (جاهز للتسليم)</label>
+            </div>
+            <button class="btn-primary btn-gold" id="saveStageBtn" onclick="saveStage()">💾 حفظ</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="workerModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="workerModalTitle">إضافة صائغ</h3>
+            <button class="close-btn" onclick="closeModal('workerModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="wId">
+            <div class="form-group"><label>الاسم *</label><input type="text" id="wName"></div>
+            <div class="form-group"><label>الهاتف</label><input type="tel" id="wPhone"></div>
+            <div class="form-group"><label>اسم المستخدم *</label><input type="text" id="wUsername"></div>
+            <div class="form-group"><label>كلمة المرور *</label><input type="password" id="wPassword"></div>
+            <div class="form-group"><label>الدور</label><select id="wRole">
+                <option value="worker">صائغ</option>
+                <option value="manager">مشرف</option>
+            </select></div>
+            <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="wActive" checked style="width:20px;height:20px;">
+                <label for="wActive" style="margin:0;">مفعّل</label>
+            </div>
+            <button class="btn-primary btn-gold" id="saveWorkerBtn" onclick="saveWorker()">💾 حفظ</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="orderDetailModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>تفاصيل الطلب</h3>
+            <button class="close-btn" onclick="closeModal('orderDetailModal')">✕</button>
+        </div>
+        <div class="modal-body" id="orderDetailBody"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="workshop.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function showToast(msg){
+    const t=$("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove("show"),2500);
+}
+function showError(title, err){
+    const msg = err && err.message ? err.message : (err ? err.toString() : "خطأ غير معروف");
+    console.error(title, err);
+    alert("⚠️ " + title + "\n\n" + msg);
+}
+function closeModal(id){$(id).classList.remove("show")}
+function cleanPhone(p){ return (p||"").replace(/\D/g,""); }
+function formatDate(d){
+    if(!d) return "—";
+    return new Date(d).toLocaleString("ar-EG", {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+let stages = [];
+let workers = [];
+let orders = [];
+let notifs = [];
+let orderFilter = "all";
+let currentUser = null;
+let orderItems = [];
+
+/* ========== الدخول ========== */
+async function doLogin(){
+    const username = $("userInput").value.trim().toLowerCase();
+    const password = $("passInput").value;
+    if(!username || !password){ showToast("⚠️ املأ الحقول"); return; }
+    
+    try {
+        const user = await WS.Workers.findByUsername(username);
+        if(!user){ showToast("❌ المستخدم غير موجود"); return; }
+        if(user.password !== password){ showToast("❌ كلمة المرور خطأ"); return; }
+        if(!user.is_active){ showToast("❌ الحساب معطّل"); return; }
+        
+        currentUser = user;
+        sessionStorage.setItem("workshop_user", JSON.stringify(user));
+        $("loginScreen").classList.add("hide");
+        $("currentUserInfo").textContent = user.name + (user.role==="manager" ? " (مدير)" : " (صائغ)");
+        showToast("✅ مرحباً " + user.name);
+        await loadAll();
+    } catch(err){
+        showError("فشل الدخول", err);
+    }
+}
+
+function doLogout(){
+    sessionStorage.removeItem("workshop_user");
+    location.reload();
+}
+
+/* ========== تحميل البيانات ========== */
+async function loadAll(){
+    try {
+        await Promise.all([loadStages(), loadWorkers(), loadOrders(), loadNotifs()]);
+        updateStats();
+    } catch(err){
+        showError("فشل التحميل", err);
+    }
+}
+
+async function loadStages(){
+    stages = await WS.Stages.list() || [];
+    renderStages();
+    fillWorkerSelects();
+}
+async function loadWorkers(){
+    workers = await WS.Workers.list() || [];
+    renderWorkers();
+    fillWorkerSelects();
+}
+async function loadOrders(){
+    orders = await WS.Orders.list() || [];
+    renderOrders();
+}
+async function loadNotifs(){
+    try { notifs = await WS.Notifications.listAll() || []; }
+    catch(e){ notifs = []; }
+    renderNotifs();
+}
+
+function updateStats(){
+    $("statTotal").textContent = orders.length;
+    $("statPending").textContent = orders.filter(o=>o.status==="pending").length;
+    $("statDone").textContent = orders.filter(o=>o.status==="done").length;
+    $("statWorkers").textContent = workers.filter(w=>w.is_active).length;
+    $("statStages").textContent = stages.length;
+    $("statNotifs").textContent = notifs.filter(n=>!n.is_read).length;
+}
+
+/* ========== التنقل ========== */
+const PAGE_TITLES = {dash:"لوحة الورشة", orders:"الطلبات", stages:"المراحل", workers:"الصائغين", notifs:"الإشعارات"};
+function navigate(p){
+    document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));
+    const nav = document.querySelector('.nav-item[data-page="' + p + '"]');
+    if(nav) nav.classList.add("active");
+    document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+    $("page-"+p).classList.add("active");
+    $("headerTitle").textContent = PAGE_TITLES[p];
+    window.scrollTo(0,0);
+}
+
+/* ========== المراحل ========== */
+function renderStages(){
+    $("stageCount").textContent = stages.length;
+    const list = $("stagesList");
+    if(stages.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">🔄</div><p>لا توجد مراحل</p></div>';
+        return;
+    }
+    let html = '<div class="stages-list">';
+    stages.forEach(s => {
+        const worker = workers.find(w => String(w.id) === String(s.default_worker_id));
+        const workerName = worker ? worker.name : "غير مسند";
+        html += '<div class="stage-card ' + (s.is_final ? 'final' : '') + '">' +
+            '<div class="stage-num">' + s.order_index + '</div>' +
+            '<div class="stage-info">' +
+                '<div class="stage-name">' + (s.icon||"🔧") + ' ' + s.name + '</div>' +
+                '<div class="stage-desc">' + (s.description||"بدون وصف") + ' • 👷 ' + workerName + '</div>' +
+            '</div>' +
+            '<div class="stage-actions">' +
+                '<button class="btn-icon btn-edit" onclick="openStageForm(\'' + s.id + '\')">✏️</button>' +
+                '<button class="btn-icon btn-delete" onclick="deleteStage(\'' + s.id + '\')">🗑</button>' +
+            '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+    list.innerHTML = html;
+}
+
+function openStageForm(id){
+    fillWorkerSelects();
+    if(id){
+        const s = stages.find(x => String(x.id) === String(id));
+        if(!s) return;
+        $("stageModalTitle").textContent = "تعديل مرحلة";
+        $("sId").value = s.id;
+        $("sName").value = s.name || "";
+        $("sDesc").value = s.description || "";
+        $("sIcon").value = s.icon || "";
+        $("sOrder").value = s.order_index || 1;
+        $("sWorker").value = s.default_worker_id || "";
+        $("sFinal").checked = !!s.is_final;
+    } else {
+        $("stageModalTitle").textContent = "إضافة مرحلة";
+        $("sId").value = "";
+        $("sName").value = "";
+        $("sDesc").value = "";
+        $("sIcon").value = "🔧";
+        $("sOrder").value = stages.length + 1;
+        $("sWorker").value = "";
+        $("sFinal").checked = false;
+    }
+    $("stageModal").classList.add("show");
+}
+
+async function saveStage(){
+    const btn = $("saveStageBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳...";
+    try {
+        const name = $("sName").value.trim();
+        if(!name){ showToast("⚠️ املأ اسم المرحلة"); btn.disabled = false; btn.textContent = "💾 حفظ"; return; }
+        const data = {
+            name,
+            description: $("sDesc").value.trim(),
+            icon: $("sIcon").value.trim() || "🔧",
+            order_index: parseInt($("sOrder").value) || (stages.length + 1),
+            default_worker_id: $("sWorker").value || null,
+            is_final: $("sFinal").checked
+        };
+        const id = $("sId").value;
+        if(id) await WS.Stages.update(id, data);
+        else await WS.Stages.create(data);
+        closeModal("stageModal");
+        showToast("✅ تم الحفظ");
+        await loadStages();
+        updateStats();
+    } catch(err){
+        showError("فشل الحفظ", err);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 حفظ";
+    }
+}
+
+async function deleteStage(id){
+    if(!confirm("حذف المرحلة؟")) return;
+    try {
+        await WS.Stages.remove(id);
+        showToast("🗑 تم الحذف");
+        await loadStages();
+        updateStats();
+    } catch(err){
+        showError("فشل الحذف", err);
+    }
+}
+
+/* ========== الصائغين ========== */
+function renderWorkers(){
+    $("workerCount").textContent = workers.length;
+    const list = $("workersList");
+    if(workers.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">👷</div><p>لا يوجد صائغين</p></div>';
+        return;
+    }
+    let html = "";
+    workers.forEach(w => {
+        const roleName = w.role === "manager" ? "👑 مدير" : "👷 صائغ";
+        const activeStatus = w.is_active ? "✅" : "❌";
+        html += '<div class="item-card">' +
+            '<div class="item-img">' + (w.role==='manager' ? '👑' : '👷') + '</div>' +
+            '<div class="item-info">' +
+                '<div class="item-name">' + w.name + ' ' + activeStatus + '</div>' +
+                '<div class="item-sub">@' + w.username + ' • ' + roleName + '</div>' +
+                (w.phone ? '<div class="item-sub">📱 ' + w.phone + '</div>' : '') +
+            '</div>' +
+            '<div class="item-actions">' +
+                '<button class="btn-icon btn-edit" onclick="openWorkerForm(\'' + w.id + '\')">✏️</button>' +
+                '<button class="btn-icon btn-delete" onclick="deleteWorker(\'' + w.id + '\')">🗑</button>' +
+            '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+}
+
+function openWorkerForm(id){
+    if(id){
+        const w = workers.find(x => String(x.id) === String(id));
+        if(!w) return;
+        $("workerModalTitle").textContent = "تعديل صائغ";
+        $("wId").value = w.id;
+        $("wName").value = w.name || "";
+        $("wPhone").value = w.phone || "";
+        $("wUsername").value = w.username || "";
+        $("wPassword").value = "";
+        $("wPassword").placeholder = "اتركه فارغاً لعدم التغيير";
+        $("wRole").value = w.role || "worker";
+        $("wActive").checked = w.is_active !== false;
+    } else {
+        $("workerModalTitle").textContent = "إضافة صائغ";
+        $("wId").value = "";
+        $("wName").value = "";
+        $("wPhone").value = "";
+        $("wUsername").value = "";
+        $("wPassword").value = "";
+        $("wPassword").placeholder = "كلمة المرور";
+        $("wRole").value = "worker";
+        $("wActive").checked = true;
+    }
+    $("workerModal").classList.add("show");
+}
+
+async function saveWorker(){
+    const btn = $("saveWorkerBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳...";
+    try {
+        const name = $("wName").value.trim();
+        const username = $("wUsername").value.trim().toLowerCase();
+        const password = $("wPassword").value.trim();
+        const id = $("wId").value;
+        if(!name || !username){ showToast("⚠️ املأ الاسم واسم المستخدم"); btn.disabled = false; btn.textContent = "💾 حفظ"; return; }
+        if(!id && !password){ showToast("⚠️ كلمة المرور مطلوبة"); btn.disabled = false; btn.textContent = "💾 حفظ"; return; }
+        const data = {
+            name,
+            phone: $("wPhone").value.trim(),
+            username,
+            role: $("wRole").value,
+            is_active: $("wActive").checked
+        };
+        if(password) data.password = password;
+        if(id){
+            await WS.Workers.update(id, data);
+        } else {
+            const existing = await WS.Workers.findByUsername(username);
+            if(existing){ showToast("❌ اسم المستخدم مستخدم"); btn.disabled = false; btn.textContent = "💾 حفظ"; return; }
+            await WS.Workers.create(data);
+        }
+        closeModal("workerModal");
+        showToast("✅ تم الحفظ");
+        await loadWorkers();
+        updateStats();
+    } catch(err){
+        showError("فشل الحفظ", err);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 حفظ";
+    }
+}
+
+async function deleteWorker(id){
+    if(!confirm("حذف الصائغ؟")) return;
+    try {
+        await WS.Workers.remove(id);
+        showToast("🗑 تم الحذف");
+        await loadWorkers();
+        updateStats();
+    } catch(err){
+        showError("فشل الحذف", err);
+    }
+}
+
+function fillWorkerSelects(){
+    const s = $("sWorker");
+    if(!s) return;
+    s.innerHTML = '<option value="">— بدون —</option>';
+    workers.filter(w => w.is_active).forEach(w => {
+        s.innerHTML += '<option value="' + w.id + '">' + (w.role==='manager'?'👑':'👷') + ' ' + w.name + '</option>';
+    });
+}
+
+/* ========== الطلبات ========== */
+function setOrderFilter(status, btn){
+    orderFilter = status;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderOrders();
+}
+
+function renderOrders(){
+    const filtered = orderFilter === "all" ? orders : orders.filter(o => o.status === orderFilter);
+    $("orderCount").textContent = orders.length;
+    const list = $("ordersList");
+    if(filtered.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>لا توجد طلبات</p></div>';
+        return;
+    }
+    const statusMap = {pending:"⏳ قيد التنفيذ", done:"✅ مكتمل", cancelled:"❌ ملغي"};
+    let html = "";
+    filtered.forEach(o => {
+        const stage = stages.find(s => String(s.id) === String(o.current_stage_id));
+        const worker = workers.find(w => String(w.id) === String(o.current_worker_id));
+        const stageName = stage ? (stage.icon||"") + ' ' + stage.name : "—";
+        const workerName = worker ? worker.name : "غير مسند";
+        const itemsCount = (o.items||[]).length;
+        html += '<div class="item-card" onclick="openOrderDetail(\'' + o.id + '\')" style="cursor:pointer;' + (o.priority==='urgent'?'border-right:4px solid var(--red);':'') + '">' +
+            '<div class="item-img">📋</div>' +
+            '<div class="item-info">' +
+                '<div class="item-name">' + o.order_number + ' ' + (o.priority==='urgent'?'⚡':'') + '</div>' +
+                '<div class="item-sub">' + (o.customer_name||"بدون اسم") + ' • ' + itemsCount + ' منتج</div>' +
+                '<div class="item-sub">📌 ' + stageName + '</div>' +
+                '<div class="item-sub">👷 ' + workerName + '</div>' +
+                '<div style="margin-top:6px;"><span class="badge-status status-' + o.status + '">' + (statusMap[o.status]||o.status) + '</span></div>' +
+            '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+}
+
+function openOrderForm(){
+    orderItems = [];
+    $("orderModalTitle").textContent = "طلب جديد";
+    $("oId").value = "";
+    $("oNumber").value = "ORD-" + Date.now().toString().slice(-6);
+    $("oCustomer").value = "";
+    $("oPhone").value = "";
+    $("oNotes").value = "";
+    $("oPriority").value = "normal";
+    renderOrderItems();
+    $("orderModal").classList.add("show");
+}
+
+function addOrderItem(){
+    orderItems.push({name:"",code:"",type:"مبطن",color:"أصفر",size:"",image_url:""});
+    renderOrderItems();
+}
+
+function removeOrderItem(idx){
+    if(!confirm("حذف هذا المنتج؟")) return;
+    orderItems.splice(idx, 1);
+    renderOrderItems();
+}
+
+function renderOrderItems(){
+    const box = $("orderItemsContainer");
+    if(!box) return;
+    if(orderItems.length === 0){
+        box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px;background:#f9f5ff;border-radius:10px;">لم تضف منتجات بعد<br>اضغط "➕ إضافة منتج"</div>';
+        return;
+    }
+    let html = "";
+    orderItems.forEach((item, idx) => {
+        const imgHTML = item.image_url ? '<img src="' + item.image_url + '" alt="">' : "💎";
+        html += '<div class="order-item-box">' +
+            '<button class="remove-item" onclick="removeOrderItem(' + idx + ')">✕</button>' +
+            '<div class="order-item-num">منتج ' + (idx + 1) + '</div>' +
+            '<div class="item-upload" onclick="selectItemImage(' + idx + ')">' +
+                '<div class="preview">' + imgHTML + '</div>' +
+                '<div class="hint">' + (item.image_url ? 'اضغط لتغيير الصورة' : 'اضغط لاختيار صورة') + '</div>' +
+            '</div>' +
+            '<input type="file" id="itemImage_' + idx + '" accept="image/*" style="display:none" onchange="handleItemImage(event, ' + idx + ')">' +
+            '<div class="item-mini-form">' +
+                '<div class="form-group"><label>اسم المنتج *</label><input type="text" value="' + item.name + '" placeholder="مثال: خاتم ذهبي" oninput="updateItemField(' + idx + ', \'name\', this.value)"></div>' +
+                '<div class="form-group"><label>الكود</label><input type="text" value="' + item.code + '" placeholder="RG-001" oninput="updateItemField(' + idx + ', \'code\', this.value)"></div>' +
+                '<div class="form-group"><label>النوع</label><div class="opt-chips">' +
+                    '<button class="chip ' + (item.type==='مبطن'?'active-gold':'') + '" onclick="updateItemField(' + idx + ', \'type\', \'مبطن\')">مبطن</button>' +
+                    '<button class="chip ' + (item.type==='عادي'?'active-gold':'') + '" onclick="updateItemField(' + idx + ', \'type\', \'عادي\')">عادي</button>' +
+                '</div></div>' +
+                '<div class="form-group"><label>اللون</label><div class="opt-chips">' +
+                    '<button class="chip ' + (item.color==='أصفر'?'active-gold':'') + '" onclick="updateItemField(' + idx + ', \'color\', \'أصفر\')">أصفر</button>' +
+                    '<button class="chip ' + (item.color==='أحمر'?'active-gold':'') + '" onclick="updateItemField(' + idx + ', \'color\', \'أحمر\')">أحمر</button>' +
+                '</div></div>' +
+                '<div class="form-group"><label>المقاس (اختياري)</label><input type="text" value="' + item.size + '" placeholder="مثال: 16" oninput="updateItemField(' + idx + ', \'size\', this.value)"></div>' +
+            '</div>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+}
+
+function updateItemField(idx, field, value){
+    orderItems[idx][field] = value;
+    if(field === "type" || field === "color") renderOrderItems();
+}
+
+function selectItemImage(idx){
+    document.getElementById('itemImage_' + idx).click();
+}
+
+async function handleItemImage(e, idx){
+    const file = e.target.files[0];
+    if(!file) return;
+    showToast("⏳ جاري رفع الصورة...");
+    try {
+        const url = await WS.uploadStageImage(file);
+        orderItems[idx].image_url = url;
+        renderOrderItems();
+        showToast("✅ تم رفع الصورة");
+    } catch(err){
+        showError("فشل رفع الصورة", err);
+    }
+    e.target.value = "";
+}
+
+async function saveOrder(){
+    const btn = $("saveOrderBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳...";
+    try {
+        const orderNumber = $("oNumber").value.trim();
+        if(!orderNumber){ showToast("⚠️ املأ رقم الطلب"); btn.disabled = false; btn.textContent = "💾 حفظ الطلب"; return; }
+        const validItems = orderItems.filter(it => it.name.trim());
+        if(validItems.length === 0){
+            showToast("⚠️ أضف منتجاً واحداً على الأقل");
+            btn.disabled = false; btn.textContent = "💾 حفظ الطلب";
+            return;
+        }
+        const existing = await WS.Orders.findByNumber(orderNumber);
+        if(existing){ showToast("❌ رقم الطلب موجود"); btn.disabled = false; btn.textContent = "💾 حفظ الطلب"; return; }
+        await WS.Orders.create({
+            order_number: orderNumber,
+            customer_name: $("oCustomer").value.trim(),
+            customer_phone: cleanPhone($("oPhone").value),
+            notes: $("oNotes").value.trim(),
+            priority: $("oPriority").value,
+            items: validItems
+        });
+        closeModal("orderModal");
+        showToast("✅ تم إنشاء الطلب بـ " + validItems.length + " منتج");
+        await loadOrders();
+        updateStats();
+    } catch(err){
+        showError("فشل الحفظ", err);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 حفظ الطلب";
+    }
+}
+
+async function openOrderDetail(id){
+    const o = orders.find(x => String(x.id) === String(id));
+    if(!o) return;
+    let history = [];
+    try { history = await WS.History.listByOrder(id) || []; } catch(e){}
+    
+    const statusMap = {pending:"⏳ قيد التنفيذ", done:"✅ مكتمل"};
+    const currentStage = stages.find(s => String(s.id) === String(o.current_stage_id));
+    const currentWorker = workers.find(w => String(w.id) === String(o.current_worker_id));
+    
+    let itemsHTML = "";
+    const itemsList = o.items || [];
+    if(itemsList.length > 0){
+        itemsHTML = '<div class="form-group"><label>📦 المنتجات (' + itemsList.length + ')</label>';
+        itemsList.forEach(it => {
+            const imgTag = it.image_url ? '<img src="' + it.image_url + '" alt="">' : "💎";
+            itemsHTML += '<div class="order-item-display">' +
+                '<div class="thumb">' + imgTag + '</div>' +
+                '<div class="details">' +
+                    '<div><b>' + it.name + '</b></div>' +
+                    (it.code ? '<div>🔖 كود: ' + it.code + '</div>' : '') +
+                    '<div>النوع: ' + (it.type||"—") + ' • اللون: ' + (it.color||"—") + (it.size ? ' • مقاس: ' + it.size : '') + '</div>' +
+                '</div>' +
+            '</div>';
+        });
+        itemsHTML += '</div>';
+    } else {
+        itemsHTML = '<div class="form-group"><label>📦 المنتجات</label><div style="background:#f9f5ff;padding:10px;border-radius:8px;text-align:center;color:var(--muted);font-size:12px;">لا توجد منتجات مسجلة</div></div>';
+    }
+    
+    let flowHTML = '<div class="order-flow">';
+    stages.forEach((s, idx) => {
+        const hist = history.find(h => String(h.stage_id) === String(s.id));
+        let cls = "pending", icon = idx + 1;
+        if(hist && hist.status === "completed"){ cls = "completed"; icon = "✓"; }
+        else if (String(o.current_stage_id) === String(s.id)){ cls = "current"; icon = "⏳"; }
+        flowHTML += '<div class="flow-step ' + cls + '">' +
+            '<div class="flow-dot">' + icon + '</div>' +
+            '<div class="flow-text">' +
+                '<div><b>' + (s.icon||"") + ' ' + s.name + '</b></div>' +
+                (hist && hist.worker_name ? '<div style="font-size:10px;color:#666;">👷 ' + hist.worker_name + '</div>' : '') +
+                (hist && hist.completed_at ? '<div class="flow-time">' + formatDate(hist.completed_at) + '</div>' : '') +
+                (hist && hist.notes ? '<div style="font-size:10px;color:#666;">📝 ' + hist.notes + '</div>' : '') +
+            '</div>' +
+        '</div>';
+    });
+    flowHTML += '</div>';
+    
+    const html = '<div class="form-group"><label>رقم الطلب</label><div style="font-size:16px;font-weight:700;">' + o.order_number + '</div></div>' +
+        '<div class="form-group"><label>حالة الطلب</label> <span class="badge-status status-' + o.status + '">' + (statusMap[o.status]||o.status) + '</span>' + (o.priority==='urgent'?' <span class="badge-status status-urgent">⚡ مستعجل</span>':'') + '</div>' +
+        '<div class="form-group"><label>👤 بيانات العميل</label><div style="background:#f9f5ff;padding:10px;border-radius:8px;line-height:1.7;">' +
+            '<div><b>الاسم:</b> ' + (o.customer_name||"—") + '</div>' +
+            '<div><b>الهاتف:</b> ' + (o.customer_phone||"—") + '</div>' +
+        '</div></div>' +
+        '<div class="form-group"><label>📌 المرحلة الحالية</label><div style="background:#fff8eb;padding:10px;border-radius:8px;">' +
+            '<div style="font-size:14px;font-weight:700;">' + (currentStage ? (currentStage.icon||"") + ' ' + currentStage.name : "غير محددة") + '</div>' +
+            '<div style="font-size:12px;color:#666;">👷 ' + (currentWorker ? currentWorker.name : "غير مسند") + '</div>' +
+        '</div></div>' +
+        itemsHTML +
+        (o.notes ? '<div class="form-group"><label>📝 ملاحظات عامة</label><div style="background:#fef3c7;padding:10px;border-radius:8px;">' + o.notes + '</div></div>' : '') +
+        '<div class="form-group"><label>🔄 مسار الطلب</label>' + flowHTML + '</div>' +
+        '<div class="form-group"><label>تغيير المرحلة الحالية</label><select id="changeStageSelect">' +
+            stages.map(s => '<option value="' + s.id + '"' + (String(s.id)===String(o.current_stage_id)?' selected':'') + '>' + (s.icon||"") + ' ' + s.name + '</option>').join('') +
+        '</select></div>' +
+        '<div class="form-group"><label>تغيير الصائغ المسؤول</label><select id="changeWorkerSelect">' +
+            '<option value="">— بدون —</option>' +
+            workers.filter(w=>w.is_active).map(w => '<option value="' + w.id + '"' + (String(w.id)===String(o.current_worker_id)?' selected':'') + '>' + (w.role==='manager'?'👑':'👷') + ' ' + w.name + '</option>').join('') +
+        '</select></div>' +
+        '<button class="btn-primary btn-gold" onclick="updateOrderStage(\'' + o.id + '\')">💾 تحديث المرحلة</button>' +
+        '<button class="btn-primary btn-success" onclick="markOrderDone(\'' + o.id + '\')">✅ إكمال الطلب</button>' +
+        '<button class="btn-primary btn-danger" style="margin-top:8px;" onclick="deleteOrder(\'' + o.id + '\')">🗑 حذف الطلب</button>';
+    
+    $("orderDetailBody").innerHTML = html;
+    $("orderDetailModal").classList.add("show");
+}
+
+async function updateOrderStage(id){
+    try {
+        const stageId = $("changeStageSelect").value;
+        const workerId = $("changeWorkerSelect").value || null;
+        await WS.Orders.updateStage(id, stageId, workerId);
+        showToast("✅ تم التحديث");
+        await loadOrders();
+        closeModal("orderDetailModal");
+    } catch(err){
+        showError("فشل التحديث", err);
+    }
+}
+
+async function markOrderDone(id){
+    if(!confirm("إكمال الطلب؟")) return;
+    try {
+        await WS.Orders.complete(id);
+        showToast("✅ الطلب مكتمل");
+        await loadOrders();
+        updateStats();
+        closeModal("orderDetailModal");
+    } catch(err){
+        showError("فشل التحديث", err);
+    }
+}
+
+async function deleteOrder(id){
+    if(!confirm("حذف الطلب؟")) return;
+    try {
+        await WS.Orders.remove(id);
+        showToast("🗑 تم الحذف");
+        await loadOrders();
+        updateStats();
+        closeModal("orderDetailModal");
+    } catch(err){
+        showError("فشل الحذف", err);
+    }
+}
+
+/* ========== الإشعارات ========== */
+function renderNotifs(){
+    $("notifCount").textContent = notifs.length;
+    const list = $("notifsList");
+    if(notifs.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">🔔</div><p>لا توجد إشعارات</p></div>';
+        return;
+    }
+    let html = "";
+    notifs.slice(0, 50).forEach(n => {
+        const bg = n.is_read ? "#fff" : "#fef3c7";
+        html += '<div class="item-card" style="background:' + bg + ';">' +
+            '<div class="item-img">' + (n.is_read ? '📬' : '🔔') + '</div>' +
+            '<div class="item-info">' +
+                '<div class="item-name">' + n.title + '</div>' +
+                (n.message ? '<div class="item-sub">' + n.message + '</div>' : '') +
+                '<div class="item-sub" style="font-size:10px;">' + formatDate(n.created_at) + '</div>' +
+            '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+}
+
+/* ========== بدء التشغيل ========== */
+document.querySelectorAll(".modal-overlay").forEach(m => {
+    m.addEventListener("click", e => { if(e.target === m) m.classList.remove("show"); });
+});
+
+const saved = sessionStorage.getItem("workshop_user");
+if(saved){
+    try {
+        currentUser = JSON.parse(saved);
+        $("loginScreen").classList.add("hide");
+        $("currentUserInfo").textContent = currentUser.name + (currentUser.role==="manager" ? " (مدير)" : " (صائغ)");
+        loadAll();
+    } catch(e){
+        sessionStorage.removeItem("workshop_user");
+    }
+}
+</script>
+</body>
+</html>

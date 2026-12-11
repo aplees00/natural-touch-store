@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مرحلتي">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest-stage.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>مرحلتي - الورشة</title>
+<style>
+:root{--green:#16a34a;--green-dark:#15803d;--green-light:#22c55e;--gold:#f59e0b;--bg:#f0fdf4;--text:#1f1f1f;--card:#fff;--muted:#777;--border:#e5e7eb;--red:#dc2626;--orange:#ea580c;--blue:#2563eb;--purple:#6b21a8}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{background:var(--bg);color:var(--text);direction:rtl;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+
+/* شاشة الدخول */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,var(--green-dark),var(--green));display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
+#loginScreen.hide{display:none}
+.login-card{background:#fff;border-radius:20px;padding:28px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-card .icon{font-size:60px;margin-bottom:10px}
+.login-card h2{color:var(--green);margin-bottom:6px;font-size:22px}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:20px}
+.login-card input{width:100%;padding:14px;border:2px solid var(--border);border-radius:12px;font-size:15px;text-align:center;font-family:inherit;outline:0;margin-bottom:10px}
+.login-card input:focus{border-color:var(--green)}
+.login-card button{width:100%;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;border:0;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.login-hint{font-size:11px;color:#999;margin-top:14px;line-height:1.6}
+
+/* الهيدر */
+header{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(22,163,74,.3);position:sticky;top:0;z-index:100}
+header h1{font-size:16px;font-weight:700}
+header .logo{font-size:22px;margin-left:6px}
+header .user-info{font-size:10px;opacity:.9;margin-top:2px}
+.logout-btn{background:rgba(255,255,255,.2);color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+
+/* المحتوى */
+main{padding:12px;max-width:900px;margin:0 auto}
+.page{display:none}
+.page.active{display:block}
+
+/* الإحصائيات */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:14px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stat-card .stat-icon{font-size:26px;margin-bottom:6px}
+.stat-card .stat-num{font-size:22px;font-weight:700;color:var(--green)}
+.stat-card .stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* عناوين */
+.section-title{font-size:15px;font-weight:700;color:var(--green);margin:14px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+
+/* بطاقات الطلبات */
+.task-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-right:5px solid var(--green);cursor:pointer;transition:.2s}
+.task-card:active{transform:scale(.98)}
+.task-card.urgent{border-right-color:var(--red)}
+.task-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--border)}
+.task-num{font-size:15px;font-weight:700;color:var(--green)}
+.task-stage{background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px}
+.task-item-preview{display:flex;gap:8px;margin:8px 0;overflow-x:auto;scrollbar-width:none}
+.task-item-preview::-webkit-scrollbar{display:none}
+.task-thumb{width:50px;height:50px;background:#f0fdf4;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
+.task-thumb img{width:100%;height:100%;object-fit:cover}
+.task-info{font-size:12px;color:var(--muted);line-height:1.7}
+.task-info b{color:var(--text)}
+.task-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.task-time{font-size:10px;color:var(--muted)}
+
+/* الأزرار */
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;border:0;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+.btn-primary:active{opacity:.85}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#d97706)}
+.btn-danger{background:#dc2626}
+.btn-outline{background:#fff;color:var(--green);border:2px solid var(--green)}
+.btn-complete{background:linear-gradient(135deg,var(--green),#065f46);font-size:16px;padding:16px;box-shadow:0 4px 12px rgba(22,163,74,.4)}
+
+/* الفراغات والحالات */
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+.empty .empty-icon{font-size:50px;margin-bottom:12px;opacity:.5}
+.loading{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.spinner{display:inline-block;width:32px;height:32px;border:3px solid #dcfce7;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* التنقل */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08);z-index:200;border-top:1px solid var(--border)}
+.nav-item{flex:1;text-align:center;cursor:pointer;color:var(--muted);font-size:10px;padding:4px 0;position:relative}
+.nav-item.active{color:var(--green)}
+.nav-item .nav-icon{font-size:22px;display:block;margin-bottom:2px}
+.nav-item .nav-label{font-weight:600}
+.notif-badge{position:absolute;top:0;left:50%;transform:translateX(8px);background:var(--red);color:#fff;font-size:9px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px}
+
+/* النوافذ المنبثقة */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;width:100%;max-width:600px;max-height:92vh;border-radius:20px 20px 0 0;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom);animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-header{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10}
+.modal-header h3{font-size:16px;color:var(--green)}
+.close-btn{background:#dcfce7;border:0;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--green);display:flex;align-items:center;justify-content:center}
+.modal-body{padding:16px}
+
+/* النماذج */
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:12px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;outline:0;background:#fff}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--green)}
+
+/* رفع صورة */
+.img-upload-box{background:#f0fdf4;border:2px dashed #86efac;border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:.2s}
+.img-upload-box:active{background:#dcfce7}
+.img-upload-box .preview{width:100%;height:180px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:8px;overflow:hidden}
+.img-upload-box .preview img{width:100%;height:100%;object-fit:cover}
+.img-upload-box .hint{font-size:12px;color:var(--muted)}
+.img-upload-box .hint b{color:var(--green)}
+
+/* تفاصيل الطلب */
+.order-item-display{display:flex;gap:12px;padding:12px;background:#f0fdf4;border-radius:10px;margin-bottom:8px;border:1px solid #bbf7d0}
+.order-item-display .thumb{width:70px;height:70px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;overflow:hidden}
+.order-item-display .thumb img{width:100%;height:100%;object-fit:cover}
+.order-item-display .details{flex:1;min-width:0;font-size:13px;line-height:1.7}
+.order-item-display .details b{color:var(--green)}
+
+/* الشارات */
+.badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:10px;font-weight:700}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-orange{background:#fed7aa;color:#9a3412}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-gray{background:#e5e7eb;color:#4b5563}
+
+/* التنبيهات */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(100px);background:#1f1f1f;color:#fff;padding:12px 20px;border-radius:25px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:.3s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* بطاقة الحساب */
+.profile-card{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;border-radius:14px;padding:20px;margin-bottom:16px;text-align:center}
+.profile-card .avatar{font-size:60px;margin-bottom:8px}
+.profile-card .name{font-size:18px;font-weight:700;margin-bottom:4px}
+.profile-card .info{font-size:12px;opacity:.9;line-height:1.7}
+
+/* قائمة */
+.menu-list{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.05);margin-bottom:14px}
+.menu-item{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);cursor:pointer;transition:.2s}
+.menu-item:last-child{border-bottom:0}
+.menu-item:active{background:#f0fdf4}
+.menu-item .menu-icon{font-size:22px;width:30px;text-align:center}
+.menu-item .menu-text{flex:1;font-size:14px;font-weight:600}
+.menu-item .menu-arrow{color:var(--muted);font-size:18px}
+
+/* مراحل الطلب */
+.order-flow{background:#f9fafb;border-radius:10px;padding:12px;margin-top:8px}
+.flow-step{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #e5e7eb;align-items:center}
+.flow-step:last-child{border-bottom:0}
+.flow-step.completed .flow-dot{background:var(--green);color:#fff}
+.flow-step.current .flow-dot{background:var(--orange);color:#fff;animation:pulse 1.5s infinite}
+.flow-step.pending .flow-dot{background:#e5e7eb;color:#999}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.7)}50%{box-shadow:0 0 0 8px rgba(234,88,12,0)}}
+.flow-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.flow-text{flex:1;font-size:12px}
+.flow-time{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* شارة المرحلة الكبيرة */
+.stage-badge-big{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 4px 12px rgba(22,163,74,.3)}
+.stage-badge-big .stage-icon{font-size:40px}
+.stage-badge-big .stage-text{flex:1}
+.stage-badge-big .stage-title{font-size:11px;opacity:.9}
+.stage-badge-big .stage-name{font-size:18px;font-weight:700;margin-top:2px}
+
+/* التنبيهات */
+.notif-item{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.05);display:flex;gap:12px;border-right:4px solid var(--green)}
+.notif-item.unread{background:#f0fdf4;border-right-color:var(--gold)}
+.notif-icon{font-size:24px;flex-shrink:0}
+.notif-content{flex:1;min-width:0}
+.notif-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.notif-msg{font-size:11px;color:var(--muted);line-height:1.6}
+.notif-time{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* إخفاء شارة Netlify */
+iframe[title="Netlify Drawer"], 
+.netlify-drawer, 
+#netlify-drawer,
+iframe[src*="netlify"],
+a[href*="netlify.com"][target="_blank"]:not([href*="app.netlify"]),
+[data-netlify-badge],
+.netlify-badge {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    width: 0 !important;
+}
+</style>
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="icon">👷</div>
+        <h2>مرحلتي</h2>
+        <p>مرحلة تجهيز الطلبات - من لمسة طبيعية</p>
+        <input type="text" id="userInput" placeholder="اسم المستخدم" autocomplete="username">
+        <input type="password" id="passInput" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button onclick="doLogin()">دخول</button>
+        <div class="login-hint">اسأل المدير عن بيانات حسابك</div>
+    </div>
+</div>
+
+<!-- الهيدر -->
+<header>
+    <div>
+        <span class="logo">👷</span><span id="headerTitle">مهامي</span>
+        <div class="user-info" id="currentUserInfo"></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">خروج</button>
+</header>
+
+<main>
+
+<!-- 🏠 الرئيسية -->
+<div class="page active" id="page-home">
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-num" id="statPending">0</div><div class="stat-label">قيد التنفيذ</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-num" id="statCompleted">0</div><div class="stat-label">أنجزتها</div></div>
+    </div>
+    
+    <h2 class="section-title">📋 مهامي الحالية</h2>
+    <div id="myTasksList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+<!-- 📜 سجل الطلبات -->
+<div class="page" id="page-history">
+    <h2 class="section-title">📜 سجل مراحلي المكتملة</h2>
+    <div id="historyList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+<!-- 🔔 الإشعارات -->
+<div class="page" id="page-notifs">
+    <h2 class="section-title">🔔 الإشعارات (<span id="notifCount">0</span>)</h2>
+    <div id="notifsList"><div class="loading"><div class="spinner"></div><p>جاري التحميل...</p></div></div>
+</div>
+
+<!-- 👤 حسابي -->
+<div class="page" id="page-account">
+    <h2 class="section-title">👤 حسابي</h2>
+    <div id="accountBox"></div>
+</div>
+
+</main>
+
+<!-- التنقل السفلي -->
+<nav class="bottom-nav">
+    <div class="nav-item active" data-page="home" onclick="navigate('home')"><span class="nav-icon">🏠</span><span class="nav-label">مهامي</span></div>
+    <div class="nav-item" data-page="history" onclick="navigate('history')"><span class="nav-icon">📜</span><span class="nav-label">السجل</span></div>
+    <div class="nav-item" data-page="notifs" onclick="navigate('notifs')"><span class="nav-icon">🔔</span><span class="nav-label">الإشعارات</span><span class="notif-badge" id="notifBadge" style="display:none;">0</span></div>
+    <div class="nav-item" data-page="account" onclick="navigate('account')"><span class="nav-icon">👤</span><span class="nav-label">حسابي</span></div>
+</nav>
+
+<!-- نافذة تفاصيل الطلب -->
+<div class="modal-overlay" id="orderModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="orderModalTitle">تفاصيل الطلب</h3>
+            <button class="close-btn" onclick="closeModal('orderModal')">✕</button>
+        </div>
+        <div class="modal-body" id="orderModalBody"></div>
+    </div>
+</div>
+
+<!-- نافذة إكمال المرحلة -->
+<div class="modal-overlay" id="completeModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✅ إكمال المرحلة</h3>
+            <button class="close-btn" onclick="closeModal('completeModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div id="completeOrderInfo" style="background:#f0fdf4;padding:12px;border-radius:10px;margin-bottom:12px;font-size:13px;"></div>
+            
+            <div class="form-group">
+                <label>📷 صورة المرحلة (اختياري)</label>
+                <div class="img-upload-box" onclick="document.getElementById('stageImageFile').click()">
+                    <div class="preview" id="stageImagePreview">📷</div>
+                    <div class="hint">اضغط لاختيار صورة<br><b>اختياري</b></div>
+                </div>
+                <input type="file" id="stageImageFile" accept="image/*" style="display:none" onchange="handleStageImage(event)">
+            </div>
+            
+            <div class="form-group">
+                <label>📝 ملاحظة (اختياري)</label>
+                <textarea id="stageNote" rows="3" placeholder="اكتب أي ملاحظة عن المرحلة..."></textarea>
+            </div>
+            
+            <button class="btn-primary btn-complete" id="completeBtn" onclick="completeStage()">✅ إكمال المرحلة وإرسالها للتالي</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="workshop.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function showToast(msg){
+    const t=$("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(window._t);window._t=setTimeout(()=>t.classList.remove("show"),2500);
+}
+function showError(title, err){
+    const msg = err && err.message ? err.message : (err ? err.toString() : "خطأ غير معروف");
+    console.error(title, err);
+    alert("⚠️ " + title + "\n\n" + msg);
+}
+function closeModal(id){$(id).classList.remove("show")}
+function formatDate(d){
+    if(!d) return "—";
+    return new Date(d).toLocaleString("ar-EG", {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+let currentUser = null;
+let myTasks = [];
+let myHistory = [];
+let notifs = [];
+let stages = [];
+let workers = [];
+let currentTask = null;
+let currentImageBlob = null;
+let currentImageName = "image.jpg";
+
+/* ========== الدخول ========== */
+async function doLogin(){
+    const username = $("userInput").value.trim().toLowerCase();
+    const password = $("passInput").value;
+    
+    if(!username || !password){ showToast("⚠️ املأ الحقول"); return; }
+    
+    try {
+        const user = await WS.Workers.findByUsername(username);
+        if(!user){ showToast("❌ المستخدم غير موجود"); return; }
+        if(user.password !== password){ showToast("❌ كلمة المرور خطأ"); return; }
+        if(!user.is_active){ showToast("❌ الحساب معطّل"); return; }
+        if(user.role === "manager"){
+            showToast("⚠️ أنت مدير - استخدم workshop.html");
+        }
+        
+        currentUser = user;
+        sessionStorage.setItem("stage_user", JSON.stringify(user));
+        
+        $("loginScreen").classList.add("hide");
+        $("currentUserInfo").textContent = user.name;
+        showToast("✅ مرحباً " + user.name);
+        
+        await loadAll();
+    } catch(err){
+        showError("فشل الدخول", err);
+    }
+}
+
+function doLogout(){
+    if(!confirm("تسجيل خروج؟")) return;
+    sessionStorage.removeItem("stage_user");
+    location.reload();
+}
+
+/* ========== تحميل البيانات ========== */
+async function loadAll(){
+    try {
+        await Promise.all([
+            loadStages(),
+            loadWorkers(),
+            loadMyTasks(),
+            loadMyHistory(),
+            loadNotifs()
+        ]);
+        updateStats();
+    } catch(err){
+        showError("فشل التحميل", err);
+    }
+}
+
+async function loadStages(){
+    stages = await WS.Stages.list() || [];
+}
+async function loadWorkers(){
+    workers = await WS.Workers.list() || [];
+}
+
+async function loadMyTasks(){
+    try {
+        const allOrders = await WS.Orders.list() || [];
+        // الطلبات المسندة لي حالياً + غير مكتملة
+        myTasks = allOrders.filter(o => 
+            String(o.current_worker_id) === String(currentUser.id) &&
+            o.status !== "done"
+        );
+        renderMyTasks();
+    } catch(err){
+        console.error(err);
+        myTasks = [];
+    }
+}
+
+async function loadMyHistory(){
+    try {
+        // الطلبات المكتملة أو التي مررت عليها
+        const allOrders = await WS.Orders.list() || [];
+        myHistory = allOrders.filter(o => o.status === "done");
+        renderHistory();
+    } catch(err){
+        console.error(err);
+        myHistory = [];
+    }
+}
+
+async function loadNotifs(){
+    try {
+        notifs = await WS.Notifications.listByWorker(currentUser.id) || [];
+        // إضافة الإشعارات العامة (worker_id = null)
+        const allNotifs = await WS.Notifications.listAll() || [];
+        const generalNotifs = allNotifs.filter(n => !n.worker_id);
+        // دمج
+        const merged = [...notifs, ...generalNotifs];
+        // إزالة المكرر
+        const unique = Array.from(new Map(merged.map(n => [n.id, n])).values());
+        // ترتيب حسب التاريخ
+        unique.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+        notifs = unique;
+        renderNotifs();
+        updateNotifBadge();
+    } catch(err){
+        console.error(err);
+        notifs = [];
+    }
+}
+
+function updateStats(){
+    $("statPending").textContent = myTasks.length;
+    $("statCompleted").textContent = myHistory.length;
+    updateNotifBadge();
+}
+
+function updateNotifBadge(){
+    const unread = notifs.filter(n => !n.is_read).length;
+    const badge = $("notifBadge");
+    if(unread > 0){
+        badge.textContent = unread;
+        badge.style.display = "flex";
+    } else {
+        badge.style.display = "none";
+    }
+}
+
+/* ========== التنقل ========== */
+const PAGE_TITLES = {home:"مهامي", history:"السجل", notifs:"الإشعارات", account:"حسابي"};
+function navigate(p){
+    document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+    const nav = document.querySelector('.nav-item[data-page="' + p + '"]');
+    if(nav) nav.classList.add("active");
+    document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+    $("page-" + p).classList.add("active");
+    $("headerTitle").textContent = PAGE_TITLES[p];
+    window.scrollTo(0,0);
+}
+
+/* ========== عرض المهام ========== */
+function renderMyTasks(){
+    const list = $("myTasksList");
+    
+    if(myTasks.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">🎉</div><p>لا توجد مهام حالياً</p><p style="font-size:11px;margin-top:8px;">ستظهر هنا عند إسناد طلب لك</p></div>';
+        return;
+    }
+    
+    let html = "";
+    myTasks.forEach(o => {
+        const stage = stages.find(s => String(s.id) === String(o.current_stage_id));
+        const items = o.items || [];
+        const isUrgent = o.priority === "urgent";
+        
+        html += '<div class="task-card ' + (isUrgent ? 'urgent' : '') + '" onclick="openTaskDetail(\'' + o.id + '\')">' +
+            '<div class="task-header">' +
+                '<div class="task-num">' + (isUrgent ? '⚡ ' : '') + o.order_number + '</div>' +
+                '<div class="task-stage">' + (stage ? (stage.icon || "") + ' ' + stage.name : "—") + '</div>' +
+            '</div>' +
+            '<div class="task-item-preview">';
+        
+        items.slice(0, 5).forEach(it => {
+            const imgHTML = it.image_url ? '<img src="' + it.image_url + '" alt="">' : "💎";
+            html += '<div class="task-thumb">' + imgHTML + '</div>';
+        });
+        
+        if(items.length > 5){
+            html += '<div class="task-thumb" style="font-size:14px;color:var(--green);font-weight:700;">+' + (items.length - 5) + '</div>';
+        }
+        
+        html += '</div>' +
+            '<div class="task-info">' +
+                '<b>' + (o.customer_name || "بدون اسم") + '</b> • ' + items.length + ' منتج' +
+            '</div>' +
+            '<div class="task-footer">' +
+                '<span class="badge badge-green">📋 اضغط للتفاصيل</span>' +
+                '<span class="task-time">' + formatDate(o.created_at) + '</span>' +
+            '</div>' +
+        '</div>';
+    });
+    
+    list.innerHTML = html;
+}
+
+function renderHistory(){
+    const list = $("historyList");
+    
+    if(myHistory.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">📜</div><p>لا يوجد سجل بعد</p></div>';
+        return;
+    }
+    
+    let html = "";
+    myHistory.slice(0, 30).forEach(o => {
+        const items = o.items || [];
+        html += '<div class="task-card" style="border-right-color:#6b7280;opacity:.85;" onclick="openTaskDetail(\'' + o.id + '\', true)">' +
+            '<div class="task-header">' +
+                '<div class="task-num" style="color:#6b7280;">' + o.order_number + '</div>' +
+                '<div class="task-stage" style="background:#6b7280;">✅ مكتمل</div>' +
+            '</div>' +
+            '<div class="task-info">' +
+                '<b>' + (o.customer_name || "بدون اسم") + '</b> • ' + items.length + ' منتج' +
+            '</div>' +
+            '<div class="task-footer">' +
+                '<span class="badge badge-gray">منتهي</span>' +
+                '<span class="task-time">' + formatDate(o.completed_at || o.created_at) + '</span>' +
+            '</div>' +
+        '</div>';
+    });
+    
+    list.innerHTML = html;
+}
+
+/* ========== تفاصيل الطلب ========== */
+async function openTaskDetail(id, readOnly){
+    const o = myTasks.find(x => String(x.id) === String(id)) || 
+              myHistory.find(x => String(x.id) === String(id));
+    if(!o) return;
+    
+    currentTask = o;
+    
+    // جلب سجل المراحل
+    let history = [];
+    try { history = await WS.History.listByOrder(id) || []; } catch(e){}
+    
+    const stage = stages.find(s => String(s.id) === String(o.current_stage_id));
+    const items = o.items || [];
+    
+    // بطاقة المرحلة الكبيرة
+    let stageBadge = "";
+    if(stage && !readOnly){
+        stageBadge = '<div class="stage-badge-big">' +
+            '<div class="stage-icon">' + (stage.icon || "🔧") + '</div>' +
+            '<div class="stage-text">' +
+                '<div class="stage-title">مرحلتك الحالية</div>' +
+                '<div class="stage-name">' + stage.name + '</div>' +
+            '</div>' +
+        '</div>';
+    }
+    
+    // المنتجات
+    let itemsHTML = "";
+    if(items.length > 0){
+        itemsHTML = '<div class="form-group"><label>📦 المنتجات (' + items.length + ')</label>';
+        items.forEach(it => {
+            const imgHTML = it.image_url ? '<img src="' + it.image_url + '" alt="">' : "💎";
+            itemsHTML += '<div class="order-item-display">' +
+                '<div class="thumb">' + imgHTML + '</div>' +
+                '<div class="details">' +
+                    '<div><b>' + it.name + '</b></div>' +
+                    (it.code ? '<div>🔖 كود: ' + it.code + '</div>' : '') +
+                    '<div>النوع: ' + (it.type || "—") + ' • اللون: ' + (it.color || "—") + (it.size ? ' • مقاس: ' + it.size : '') + '</div>' +
+                '</div>' +
+            '</div>';
+        });
+        itemsHTML += '</div>';
+    }
+    
+    // مسار المراحل
+    let flowHTML = '<div class="order-flow">';
+    stages.forEach((s, idx) => {
+        const hist = history.find(h => String(h.stage_id) === String(s.id));
+        let cls = "pending", icon = idx + 1;
+        if(hist && hist.status === "completed"){ cls = "completed"; icon = "✓"; }
+        else if (String(o.current_stage_id) === String(s.id)){ cls = "current"; icon = "⏳"; }
+        flowHTML += '<div class="flow-step ' + cls + '">' +
+            '<div class="flow-dot">' + icon + '</div>' +
+            '<div class="flow-text">' +
+                '<div><b>' + (s.icon || "") + ' ' + s.name + '</b></div>' +
+                (hist && hist.worker_name ? '<div style="font-size:10px;color:#666;">👷 ' + hist.worker_name + '</div>' : '') +
+                (hist && hist.completed_at ? '<div class="flow-time">' + formatDate(hist.completed_at) + '</div>' : '') +
+            '</div>' +
+        '</div>';
+    });
+    flowHTML += '</div>';
+    
+    const html = stageBadge +
+        '<div class="form-group"><label>رقم الطلب</label><div style="font-size:16px;font-weight:700;">' + o.order_number + '</div></div>' +
+        '<div class="form-group"><label>👤 العميل</label><div style="background:#f0fdf4;padding:10px;border-radius:8px;line-height:1.7;">' +
+            '<div><b>الاسم:</b> ' + (o.customer_name || "—") + '</div>' +
+            '<div><b>الهاتف:</b> ' + (o.customer_phone || "—") + '</div>' +
+        '</div></div>' +
+        itemsHTML +
+        (o.notes ? '<div class="form-group"><label>📝 ملاحظات المدير</label><div style="background:#fef3c7;padding:10px;border-radius:8px;">' + o.notes + '</div></div>' : '') +
+        '<div class="form-group"><label>🔄 مراحل الطلب</label>' + flowHTML + '</div>' +
+        (readOnly ? 
+            '<button class="btn-primary btn-outline" onclick="closeModal(\'orderModal\')">إغلاق</button>' :
+            '<button class="btn-primary btn-complete" onclick="openCompleteForm(\'' + o.id + '\')">✅ إكمال المرحلة</button>'
+        );
+    
+    $("orderModalTitle").textContent = readOnly ? "تفاصيل الطلب (منتهي)" : "تفاصيل الطلب";
+    $("orderModalBody").innerHTML = html;
+    $("orderModal").classList.add("show");
+}
+
+/* ========== إكمال المرحلة ========== */
+function openCompleteForm(id){
+    const o = myTasks.find(x => String(x.id) === String(id));
+    if(!o) return;
+    
+    currentTask = o;
+    currentImageBlob = null;
+    currentImageName = "image.jpg";
+    
+    const stage = stages.find(s => String(s.id) === String(o.current_stage_id));
+    const nextStageIdx = stages.findIndex(s => String(s.id) === String(o.current_stage_id)) + 1;
+    const nextStage = stages[nextStageIdx];
+    
+    $("completeOrderInfo").innerHTML = 
+        '<div style="font-weight:700;color:var(--green);margin-bottom:6px;">📋 ' + o.order_number + '</div>' +
+        '<div>✅ المرحلة الحالية: <b>' + (stage ? (stage.icon || "") + ' ' + stage.name : "—") + '</b></div>' +
+        (nextStage ? '<div>⬅️ المرحلة التالية: <b>' + (nextStage.icon || "") + ' ' + nextStage.name + '</b></div>' : 
+            '<div>🎉 <b>هذه المرحلة النهائية</b> - الطلب سيُكتمل!</div>');
+    
+    $("stageImagePreview").textContent = "📷";
+    $("stageNote").value = "";
+    
+    closeModal("orderModal");
+    $("completeModal").classList.add("show");
+}
+
+function handleStageImage(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    
+    currentImageName = file.name || "image.jpg";
+    currentImageBlob = file;
+    
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        $("stageImagePreview").innerHTML = '<img src="' + ev.target.result + '" alt="">';
+    };
+    reader.readAsDataURL(file);
+}
+
+async function completeStage(){
+    if(!currentTask) return;
+    
+    const btn = $("completeBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ جاري الإرسال...";
+    
+    try {
+        // رفع الصورة إذا وجدت
+        let imageUrl = null;
+        if(currentImageBlob){
+            showToast("⏳ جاري رفع الصورة...");
+            try {
+                imageUrl = await WS.uploadStageImage(currentImageBlob);
+            } catch(err){
+                console.warn("Image upload failed:", err);
+                showToast("⚠️ فشل رفع الصورة، سيتم المتابعة بدونها");
+            }
+        }
+        
+        const notes = $("stageNote").value.trim();
+        
+        // إكمال المرحلة والانتقال للتالية
+        const result = await WS.completeStageAndMove(
+            currentTask.id,
+            currentTask.current_stage_id,
+            currentUser.id,
+            notes,
+            imageUrl
+        );
+        
+        closeModal("completeModal");
+        
+        if(result.completed){
+            showToast("🎉 تم إكمال الطلب بنجاح!");
+        } else {
+            showToast("✅ تم إرسال الطلب للمرحلة: " + result.nextStage.name);
+        }
+        
+        // تحديث البيانات
+        await Promise.all([loadMyTasks(), loadNotifs()]);
+        updateStats();
+        
+    } catch(err){
+        showError("فشل الإكمال", err);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ إكمال المرحلة وإرسالها للتالي";
+    }
+}
+
+/* ========== الإشعارات ========== */
+function renderNotifs(){
+    const list = $("notifsList");
+    $("notifCount").textContent = notifs.length;
+    
+    if(notifs.length === 0){
+        list.innerHTML = '<div class="empty"><div class="empty-icon">🔔</div><p>لا توجد إشعارات</p></div>';
+        return;
+    }
+    
+    let html = "";
+    notifs.slice(0, 50).forEach(n => {
+        html += '<div class="notif-item ' + (!n.is_read ? 'unread' : '') + '">' +
+            '<div class="notif-icon">' + (n.is_read ? '📬' : '🔔') + '</div>' +
+            '<div class="notif-content">' +
+                '<div class="notif-title">' + n.title + '</div>' +
+                (n.message ? '<div class="notif-msg">' + n.message + '</div>' : '') +
+                '<div class="notif-time">' + formatDate(n.created_at) + '</div>' +
+            '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html;
+}
+
+/* ========== حسابي ========== */
+function renderAccount(){
+    const box = $("accountBox");
+    
+    if(!currentUser){
+        box.innerHTML = '<div class="empty"><div class="empty-icon">👤</div><p>غير مسجل</p></div>';
+        return;
+    }
+    
+    const roleName = currentUser.role === "manager" ? "👑 مشرف" : "👷 صائغ";
+    
+    let html = '<div class="profile-card">' +
+        '<div class="avatar">' + (currentUser.role === 'manager' ? '👑' : '👷') + '</div>' +
+        '<div class="name">' + currentUser.name + '</div>' +
+        '<div class="info">@' + currentUser.username + '</div>' +
+        '<div class="info">' + roleName + '</div>' +
+        (currentUser.phone ? '<div class="info">📱 ' + currentUser.phone + '</div>' : '') +
+    '</div>';
+    
+    html += '<div class="menu-list">' +
+        '<div class="menu-item" onclick="navigate(\'history\')">' +
+            '<span class="menu-icon">📜</span>' +
+            '<span class="menu-text">سجل الطلبات المكتملة</span>' +
+            '<span class="menu-arrow">‹</span>' +
+        '</div>' +
+        '<div class="menu-item" onclick="navigate(\'notifs\')">' +
+            '<span class="menu-icon">🔔</span>' +
+            '<span class="menu-text">الإشعارات</span>' +
+            '<span class="menu-arrow">‹</span>' +
+        '</div>' +
+    '</div>';
+    
+    html += '<button class="btn-primary btn-danger" style="margin-top:16px;" onclick="doLogout()">🚪 تسجيل خروج</button>';
+    
+    box.innerHTML = html;
+}
+
+/* ========== بدء التشغيل ========== */
+document.querySelectorAll(".modal-overlay").forEach(m => {
+    m.addEventListener("click", e => { if(e.target === m) m.classList.remove("show"); });
+});
+
+// استرجاع الجلسة
+const saved = sessionStorage.getItem("stage_user");
+if(saved){
+    try {
+        currentUser = JSON.parse(saved);
+        $("loginScreen").classList.add("hide");
+        $("currentUserInfo").textContent = currentUser.name;
+        renderAccount();
+        loadAll();
+    } catch(e){
+        sessionStorage.removeItem("stage_user");
+    }
+}
+</script>
+</body>
+</html>
